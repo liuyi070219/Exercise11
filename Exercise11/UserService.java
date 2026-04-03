@@ -1,0 +1,184 @@
+package Exercise11;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.Scanner;
+
+public class UserService {
+    private ArrayList<RegisteredUsers> registeredUsersList;
+    private Scanner scanner;
+
+    public UserService() {
+        this.registeredUsersList = new ArrayList<>();
+        this.scanner = new Scanner(System.in);
+    }
+
+    public RegisteredUsers addNewUsers() {
+        System.out.print("\nHow many users would you like to add? ");
+        int numUsers;
+        try {
+            numUsers = Integer.parseInt(scanner.nextLine());
+            if (numUsers <= 0) {
+                System.out.println("Please enter a positive number!");
+                return null;
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid input! Please enter a number.");
+            return null;
+        }
+
+        RegisteredUsers lastAddedUser = null;
+
+        for (int i = 0; i < numUsers; i++) {
+            System.out.println("\n--- Enter details for User " + (i + 1) + " ---");
+            System.out.print("Full Name: ");
+            String fullName = scanner.nextLine();
+            System.out.print("Email Address: ");
+            String email = scanner.nextLine();
+            System.out.print("Date of Birth (YYYY-MM-DD): ");
+            String dob = scanner.nextLine();
+            System.out.print("Card Number: ");
+            String cardNum = scanner.nextLine();
+            System.out.print("Card Expiry Date (MM/YY): ");
+            String cardExp = scanner.nextLine();
+            System.out.print("Card Provider: ");
+            String cardProv = scanner.nextLine();
+            System.out.print("CVV: ");
+            String cvv = scanner.nextLine();
+            System.out.print("User Type: ");
+            String userType = scanner.nextLine();
+
+            String[] lastThreeTrips = new String[3];
+            for (int j = 0; j < 3; j++) {
+                System.out.println("\n--- Enter Trip " + (j + 1) + " Details ---");
+                System.out.print("Trip Date (YYYY-MM-DD): ");
+                String tripDate = scanner.nextLine();
+                System.out.print("Source: ");
+                String source = scanner.nextLine();
+                System.out.print("Destination: ");
+                String dest = scanner.nextLine();
+                System.out.print("Fare (€): ");
+                String fare = scanner.nextLine();
+                System.out.print("Feedback (press ENTER for NULL): ");
+                String feedback = scanner.nextLine();
+                if (feedback.isEmpty()) feedback = "NULL";
+
+                StringBuilder tripSB = new StringBuilder();
+                tripSB.append("Date: ").append(tripDate)
+                        .append(", Source: ").append(source)
+                        .append(", Destination: ").append(dest)
+                        .append(", Fare (€): ").append(fare)
+                        .append(", Feedback: ").append(feedback);
+                lastThreeTrips[j] = tripSB.toString();
+            }
+
+            RegisteredUsers newUser;
+            if (userType.equalsIgnoreCase("VIP")) {
+                newUser = new VIPUser(fullName, email, dob, cardNum,
+                        cardExp, cardProv, cvv, userType, lastThreeTrips);
+            } else {
+                newUser = new RegularUser(fullName, email, dob, cardNum,
+                        cardExp, cardProv, cvv, userType, lastThreeTrips);
+            }
+
+            registeredUsersList.add(newUser);
+            lastAddedUser = newUser;
+            System.out.println("User " + (i + 1) + " added successfully!");
+        }
+
+        return lastAddedUser;
+    }
+
+    public void viewRegisteredUsers() {
+        if (registeredUsersList.isEmpty()) {
+            System.out.println("\nNo registered users to display");
+            return;
+        }
+        System.out.println("\n--- All Registered Users ---");
+        for (RegisteredUsers user : registeredUsersList) {
+            System.out.println(user);
+        }
+    }
+
+    public void removeRegisteredUsers() {
+        if (registeredUsersList.isEmpty()) {
+            System.out.println("\nNo registered users to remove");
+            return;
+        }
+        System.out.print("\nEnter email address of the user to remove: ");
+        String targetEmail = scanner.nextLine();
+        boolean found = false;
+
+        Iterator<RegisteredUsers> iterator = registeredUsersList.iterator();
+        while (iterator.hasNext()) {
+            RegisteredUsers user = iterator.next();
+            if (user.getEmailAddress().equalsIgnoreCase(targetEmail)) {
+                iterator.remove();
+                found = true;
+                System.out.println("User with email " + targetEmail + " removed successfully!");
+                break;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No user found with this email address");
+        }
+    }
+
+    public void updateRegisteredUsers() {
+        if (registeredUsersList.isEmpty()) {
+            System.out.println("\nNo registered users to update");
+            return;
+        }
+        System.out.print("\nEnter email address of the user to update: ");
+        String targetEmail = scanner.nextLine();
+        RegisteredUsers targetUser = null;
+
+        for (RegisteredUsers user : registeredUsersList) {
+            if (user.getEmailAddress().equalsIgnoreCase(targetEmail)) {
+                targetUser = user;
+                break;
+            }
+        }
+
+        if (targetUser == null) {
+            System.out.println("No user found with this email address");
+            return;
+        }
+
+        System.out.println("\n--- Update User Details (press ENTER for no change, enter 0 for number fields) ---");
+        System.out.print("New Full Name: (Press ENTER for no change) ");
+        String newFullName = scanner.nextLine();
+        if (!newFullName.isEmpty()) targetUser.setFullName(newFullName);
+
+        System.out.print("New Date of Birth (YYYY-MM-DD): (Press ENTER for no change) ");
+        String newDob = scanner.nextLine();
+        if (!newDob.isEmpty()) targetUser.setDateOfBirth(newDob);
+
+        System.out.print("New Card Expiry Date (MM/YY): (Press ENTER for no change) ");
+        String newCardExp = scanner.nextLine();
+        if (!newCardExp.isEmpty()) targetUser.setCardExpiryDate(newCardExp);
+
+        System.out.print("New Card Provider: (Press ENTER for no change) ");
+        String newCardProv = scanner.nextLine();
+        if (!newCardProv.isEmpty()) targetUser.setCardProvider(newCardProv);
+
+        System.out.print("New User Type: (Press ENTER for no change) ");
+        String newUserType = scanner.nextLine();
+        if (!newUserType.isEmpty()) targetUser.setUserType(newUserType);
+
+        System.out.print("New Card Number: (enter 0 for no change) ");
+        String newCardNum = scanner.nextLine();
+        if (!newCardNum.equals("0")) targetUser.setCardNumber(newCardNum);
+
+        System.out.print("New CVV: (enter 0 for no change) ");
+        String newCvv = scanner.nextLine();
+        if (!newCvv.equals("0")) targetUser.setCvv(newCvv);
+
+        System.out.println("User details updated successfully!");
+    }
+
+    public ArrayList<RegisteredUsers> getRegisteredUsersList() {
+        return registeredUsersList;
+    }
+}
